@@ -1,0 +1,72 @@
+[package]
+name = "autoclock"
+version = "0.1.0"
+description = "Automatic time tracking for Windows applications"
+authors = ["AutoClock"]
+license = "MIT"
+repository = ""
+edition = "2021"
+rust-version = "1.77.2"
+default-run = "autoclock"
+
+[lib]
+name = "autoclock_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Tauri
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-log = "2"
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-shell = "2"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Logging
+log = "0.4"
+
+# Async
+tokio = { version = "1", features = ["full"] }
+
+# Synchronization (parking_lot has no mutex poisoning)
+parking_lot = "0.12"
+
+# Database
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# Date/Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Windows APIs
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_Threading",
+    "Win32_System_ProcessStatus",
+    "Win32_System_SystemInformation",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_System_WinRT",
+    "Win32_Security",
+    "Media_Control",
+    "Foundation",
+    "Foundation_Collections",
+] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+# Standalone media helper binary
+[[bin]]
+name = "media-helper"
+path = "src/bin/media-helper.rs"
